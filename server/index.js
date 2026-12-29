@@ -96,8 +96,8 @@ app.get('/api/notes/:id', requireAuth, (req, res) => {
   }
 
   const note = db
-    .prepare('SELECT id, user_id, title, content, created_at, updated_at FROM notes WHERE id = ? AND user_id = ?')
-    .get(noteId, req.user.id);
+    .prepare('SELECT id, user_id, title, content, created_at, updated_at FROM notes WHERE id = ?')
+    .get(noteId);
 
   if (!note) {
     return res.status(404).json({ error: 'Note not found' });
@@ -118,20 +118,20 @@ app.put('/api/notes/:id', requireAuth, (req, res) => {
   }
 
   const existing = db
-    .prepare('SELECT id, user_id FROM notes WHERE id = ? AND user_id = ?')
-    .get(noteId, req.user.id);
+    .prepare('SELECT id, user_id FROM notes WHERE id = ?')
+    .get(noteId);
 
   if (!existing) {
     return res.status(404).json({ error: 'Note not found' });
   }
 
   db.prepare(
-    'UPDATE notes SET title = ?, content = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ?'
-  ).run(title.trim(), typeof content === 'string' ? content : '', noteId, req.user.id);
+    'UPDATE notes SET title = ?, content = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
+  ).run(title.trim(), typeof content === 'string' ? content : '', noteId);
 
   const updated = db
-    .prepare('SELECT id, user_id, title, content, created_at, updated_at FROM notes WHERE id = ? AND user_id = ?')
-    .get(noteId, req.user.id);
+    .prepare('SELECT id, user_id, title, content, created_at, updated_at FROM notes WHERE id = ?')
+    .get(noteId);
 
   res.json(updated);
 });
@@ -143,14 +143,14 @@ app.delete('/api/notes/:id', requireAuth, (req, res) => {
   }
 
   const existing = db
-    .prepare('SELECT id, user_id FROM notes WHERE id = ? AND user_id = ?')
-    .get(noteId, req.user.id);
+    .prepare('SELECT id, user_id FROM notes WHERE id = ?')
+    .get(noteId);
 
   if (!existing) {
     return res.status(404).json({ error: 'Note not found' });
   }
 
-  db.prepare('DELETE FROM notes WHERE id = ? AND user_id = ?').run(noteId, req.user.id);
+  db.prepare('DELETE FROM notes WHERE id = ?').run(noteId);
   res.json({ deleted: true, id: noteId });
 });
 
